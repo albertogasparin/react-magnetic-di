@@ -33,7 +33,8 @@ module.exports = {
           const prevNodes = node.body.filter(
             (s, index) => index < i && !s.directive
           );
-          if (prevNodes.length && !isDiStatement(prevNodes[0], diIdentifier)) {
+          const prev = prevNodes[prevNodes.length - 1];
+          if (prev && !isDiStatement(prev, diIdentifier)) {
             context.report({
               node: statement,
               messageId: 'wrongOrder',
