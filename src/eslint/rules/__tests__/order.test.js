@@ -52,6 +52,19 @@ ruleTester.run('order', rule, {
         return useState(false);
       }
     `,
+    // should pass when multiple pragmas and injections at the top
+    `
+      import { useState, useContext } from 'react';
+      import { di } from 'react-magnetic-di';
+
+      function MyComponent() {
+        "use strict"
+        "use memo"
+        di(useState);
+        di(useContext);
+        return useState(false);
+      }
+    `,
   ],
 
   invalid: [
@@ -70,6 +83,67 @@ ruleTester.run('order', rule, {
         {
           messageId: 'wrongOrder',
           type: 'ExpressionStatement',
+        },
+      ],
+    },
+    {
+      // should fail once if a declaration is before multiple injections
+      code: `
+          import { useState, useContext } from 'react';
+          import { di } from 'react-magnetic-di';
+          function MyComponent() {
+            let result;
+            di(useState);
+            di(useContext);
+            return useState(false);
+          }
+        `,
+      errors: [
+        {
+          messageId: 'wrongOrder',
+          type: 'ExpressionStatement',
+          line: 6,
+        },
+      ],
+    },
+    {
+      // should fail if a statement is between injections
+      code: `
+          import { useState, useContext } from 'react';
+          import { di } from 'react-magnetic-di';
+          function MyComponent() {
+            di(useState);
+            let result;
+            di(useContext);
+            return useState(false);
+          }
+        `,
+      errors: [
+        {
+          messageId: 'wrongOrder',
+          type: 'ExpressionStatement',
+          line: 7,
+        },
+      ],
+    },
+    {
+      // should fail if a statement is between injections after a pragma
+      code: `
+          import { useState, useContext } from 'react';
+          import { di } from 'react-magnetic-di';
+          function MyComponent() {
+            "use memo"
+            di(useState);
+            let result;
+            di(useContext);
+            return useState(false);
+          }
+        `,
+      errors: [
+        {
+          messageId: 'wrongOrder',
+          type: 'ExpressionStatement',
+          line: 8,
         },
       ],
     },
